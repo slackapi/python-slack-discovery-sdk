@@ -10,7 +10,7 @@ The Slack Discovery SDK for Python (`slack_discovery_sdk`) -- a client for Slack
 - **Repository**: <https://github.com/slackapi/python-slack-discovery-sdk>
 - **Documentation**: <https://slack.com/help/articles/360002079527-A-guide-to-Slacks-Discovery-APIs>
 - **PyPI**: <https://pypi.org/project/slack-discovery-sdk/>
-- **Current version**: defined in `slack_discovery_sdk/version.py` (referenced by `pyproject.toml` via `[tool.setuptools.dynamic]`)
+- **Current version**: defined in `slack_discovery_sdk/version.py` (referenced by `pyproject.toml` via `[tool.setuptools.dynamic]`); the private `package.json` holds the same version for Changesets
 
 ## Environment Setup
 
@@ -170,6 +170,7 @@ def discovery_family_method(
 - If the method pages back in time with `offset` and `latest` (like `discovery.conversations.history`), add it to `_LATEST_OFFSET_APIS` in `response.py`.
 - If the method has a lower per-method rate limit, add it to `RateLimiter.DEFAULT_MAX_REQUESTS_PER_MINUTE_FOR_EACH_API_METHOD`.
 - Add a test to the live test file for its family, and run it against an Enterprise sandbox. Singular and plural families share a file: `discovery.user.*` and `discovery.users.*` go in `tests/test_users.py`, `discovery.file.*` and `discovery.files.*` in `tests/test_file.py`, and `discovery.draft.*` and `discovery.drafts.*` in `tests/test_draft.py`.
+- Add a changeset (see Versioning & Releases below) with `"python-slack-discovery-sdk": minor`.
 
 ### Changing the Client Itself
 
@@ -196,7 +197,8 @@ GitHub Actions (`.github/workflows/ci-build.yml`) runs on every push to `main`, 
 
 ## Versioning & Releases
 
-The version lives in `slack_discovery_sdk/version.py`. Releases follow `.github/maintainers_guide.md`; the maintainer will take care of this, so don't bump the version in a feature PR.
+- **Changesets**: A pull request with a change that affects developers adds a `.changeset/<name>.md` file with `"python-slack-discovery-sdk": patch|minor|major` frontmatter and one release-notes sentence, written with `npm ci` and then `npx changeset add`, or by hand. Docs, tests and CI changes usually don't need one. See `.github/maintainers_guide.md` "Updating changesets".
+- Each push to `main` with changesets opens or updates a draft release pull request, `chore: release python-slack-discovery-sdk vX.Y.Z`, whose commit comes from `scripts/changeset_version.sh` (`changeset version`, the lockfile sync and `slack_discovery_sdk/version.py`). Merging it runs the [release workflow](.github/workflows/pypi-release.yml), which publishes to PyPI once the `pypi` deployment is approved, then tags `vX.Y.Z`, creates the GitHub Release and posts the release announcement; the maintainer will take care of this, so don't bump the version in a feature PR. Running that workflow by hand on a branch publishes to TestPyPI, or to PyPI for a development release. See `.github/maintainers_guide.md` "Releasing".
 
 ## PR and Commit Guidelines
 
