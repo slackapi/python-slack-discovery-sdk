@@ -95,7 +95,7 @@ The package must keep `dependencies = []`. Never add a runtime dependency to `py
 
 Most tests call the real Discovery API. Their classes are marked `@pytest.mark.live`, and `tests/conftest.py` skips them unless `SLACK_DISCOVERY_SDK_TEST_ENTERPRISE_TOKEN` is set. CI sets no tokens, so it runs only the offline tests. A change to a method's behavior needs a live run against an Enterprise sandbox, set up as in the "Running tests" section of `README.md`.
 
-- Setting the enterprise token un-skips every live class, and most of them also read `SLACK_DISCOVERY_SDK_TEST_BOT_TOKEN`, `SLACK_DISCOVERY_SDK_TEST_TEAM_ID` and `SLACK_DISCOVERY_SDK_TEST_CHANNEL_ID`, so set all four or they fail with a `KeyError`.
+- Setting the enterprise token un-skips every live class, and some of them also read `SLACK_DISCOVERY_SDK_TEST_BOT_TOKEN`, `SLACK_DISCOVERY_SDK_TEST_TEAM_ID` and `SLACK_DISCOVERY_SDK_TEST_CHANNEL_ID`, so set all four or they fail with a `KeyError`.
 - Live tests and the examples (`scripts/run_all.sh`) change the workspace: they post, edit, tombstone and delete messages and files, and create and rename channels. Run them only in a sandbox org.
 - Never use real tokens or IDs in committed code.
 
