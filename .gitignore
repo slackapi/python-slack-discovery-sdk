@@ -45,3 +45,6 @@ logs/
 .env*
 
 example-outputs/
+
+# changesets
+node_modules/
