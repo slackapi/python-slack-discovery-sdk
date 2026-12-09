@@ -122,7 +122,7 @@ app.py                     # Sample script that calls discovery.enterprise.info
 oauth.py                   # Sample script that starts DiscoveryOAuthApp
 ```
 
-The scripts only format, lint and type check `slack_discovery_sdk/` and `tests/`, so the root `app.py` and `oauth.py` aren't checked.
+The scripts format and lint `slack_discovery_sdk/` and `tests/`, and type check only `slack_discovery_sdk/`, so the root `app.py` and `oauth.py` aren't checked.
 
 ### Request Flow
 
@@ -132,7 +132,7 @@ The scripts only format, lint and type check `slack_discovery_sdk/` and `tests/`
 4. `_perform_urllib_http_request()` waits on the rate limiter, sends a form-encoded POST or a GET with a query string, and on an HTTP 429 sleeps and retries.
 5. `_urllib_api_call()` parses the body into a `DiscoveryResponse`, and `validate()` raises `DiscoveryApiError` unless the status is 200 and `ok` is true.
 
-Iterating a `DiscoveryResponse` (`for page in client.discovery_users_list(limit=100):`) fetches the next page while `response_metadata.next_cursor` or `offset` is present. For the methods in `_LATEST_OFFSET_APIS` in `response.py`, the returned `offset` is also sent as the next page's `latest`. Later pages go through `fetch_next_page()`, which calls `_perform_urllib_http_request()` directly and skips step 3 and the body parsing in step 5, so a change there may also need to be made in `fetch_next_page()`.
+Iterating a `DiscoveryResponse` (`for page in client.discovery_users_list(limit=100):`) fetches the next page while `response_metadata.next_cursor` or `offset` is present. For the methods in `_LATEST_OFFSET_APIS` in `response.py`, the returned `offset` is also sent as the next page's `latest`. Later pages go through `fetch_next_page()`, which reuses the first page's headers, calls `_perform_urllib_http_request()` directly and parses the body itself, and `__next__()` then calls `validate()`. It skips the bool conversion in step 3, so a change to steps 3 to 5 may also need to be made in `fetch_next_page()`.
 
 ## Key Development Patterns
 
